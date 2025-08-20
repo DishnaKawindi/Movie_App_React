@@ -1,0 +1,15 @@
+To create the react app --> npm create vite@latest
+then --> cd my-first-react-app
+--> npm install
+then --> npm run dev
+
+To install tailwind using Vite
+--> npm install tailwindcss @tailwindcss/vite
+import and plug-in it in vite.config.js
+	import tailwindcss from '@tailwindcss/vite'
+	plugins: [react(), tailwindcss()]
+Import in index.css
+	@import "tailwindcss";
+
+
+Figma - a designer tool
