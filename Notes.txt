@@ -11,5 +11,19 @@ import and plug-in it in vite.config.js
 Import in index.css
 	@import "tailwindcss";
 
+To import react-use (for useDebounce etc.)
+npm i react-use
+
+Appwrite is for database. Goto Appwrite. Create new project. Copy the ID from Overview page. Then goto .env.local file and paste it.
+Appwrite -> Add Platform -> Web
+	Type -> React
+	Hostname -> *
+Then in terminal --> npm install appwrite
+Then go to Appwrite -> Create a Database -> Copy the ID and paste it in .env file.
+Then create a collection within the db.Add it in the .env file.
+Create attributes in appwrite collection.
+Collection --> Settings --> Permission --> Any --> Check all and update
+
 
 Figma - a designer tool
+useDebounce - A react feature. Used in search method. It waits a while for the use to stop typing and then sends the typed query as an API request. Before using it, have to import.

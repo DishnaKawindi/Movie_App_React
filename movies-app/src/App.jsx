@@ -2,6 +2,9 @@ import React from "react"
 import Search from "./components/search"
 import { useEffect, useState } from "react"
 import Spinner from "./components/Spinner";
+import MovieCard from "./components/MovieCard"
+import { useDebounce } from 'react-use'
+import { updateSearchCount } from "./appwrite";
 
 const API_BASE_URL = 'https://api.themoviedb.org/3';
 
@@ -20,13 +23,18 @@ const App = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
 
-  const fetchMovies = async () => {
+  useDebounce(() => setDebouncedSearchTerm(searchTerm), 500, [searchTerm]);
+
+  const fetchMovies = async (query = '') => {
     setIsLoading(true);
     setErrorMessage('');
 
     try {
-      const endpoint = `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
+      const endpoint = query
+        ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
+        : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
       
       const response = await fetch(endpoint, API_OPTIONS);
 
@@ -45,6 +53,10 @@ const App = () => {
 
       setMovieList(data.results || [])
 
+      if(query && data.results.length > 0) {
+        await updateSearchCount(query, data.results[0])
+      }
+
     } catch (error) {
       console.log(`Error Fetching Movies: ${error}`);
       setErrorMessage('Error fetching moview. Please try again later.')
@@ -54,8 +66,8 @@ const App = () => {
   }
 
   useEffect( () => {
-    fetchMovies();
-  }, []);
+    fetchMovies(debouncedSearchTerm);
+  }, [debouncedSearchTerm]);
 
   return (
     <main>
@@ -81,7 +93,7 @@ const App = () => {
           ) : (
             <ul>
               {movieList.map((movie) => (
-                <p key={movie.id} className="text-white">{movie.title}</p>
+                <MovieCard key={movie.id} movie={movie} />
               ))}
             </ul>
           )}
